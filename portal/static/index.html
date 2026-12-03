@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5fff">
+<title>Utilico — My Account</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230B5FFF'/%3E%3Cstop offset='1' stop-color='%2300C2A8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='48' height='48' rx='14' fill='url(%23g)'/%3E%3Cpath d='M30 8 14 30h10l-3 14 17-23H28z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14213d;--mute:#5b6b85;--line:#e2e8f2;--brand:#0b5fff;--brand-ink:#fff;--ok:#0f9d58;--warn:#d97706;--bad:#d93025;--est:#f0a030;--act:#2a7de1;--r:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1420;--card:#172033;--ink:#e8eefc;--mute:#9db0d0;--line:#26324b;--brand:#4d8dff;--brand-ink:#08111f}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+#stage{min-height:100%;display:flex;flex-direction:column;align-items:center}
+#viewbar{display:flex;gap:6px;align-items:center;padding:10px;font-size:13px;color:var(--mute)}
+#viewbar button{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;cursor:pointer}
+#viewbar button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+#device{container-type:inline-size;width:100%;flex:1;display:flex;flex-direction:column;min-height:0;background:var(--bg);position:relative;overflow:hidden}
+#stage.phone #device{width:390px;height:790px;flex:none;border:10px solid #111;border-radius:42px;box-shadow:0 20px 60px #0004;margin-bottom:20px}
+@media(max-width:700px){#viewbar{display:none}#stage{height:100%}}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:0 0 6px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.btn{border:0;background:var(--brand);color:var(--brand-ink);padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e8f0ff;color:#0b4fd6}
+.chip.ok{background:#e3f6ec;color:#0a7a43}.chip.warn{background:#fff1da;color:#9a5a00}.chip.bad{background:#fde7e5;color:#b3261e}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}.row:last-child{border:0}
+.banner{border-radius:12px;padding:12px 14px;background:#fff1da;color:#6b3d00;border:1px solid #f4d49a;margin-bottom:14px}
+/* login */
+#login{margin:auto;width:min(420px,100%);padding:24px}
+#login .logo{font-weight:800;font-size:26px;color:var(--brand);margin-bottom:4px}
+.hint{background:var(--card);border:1px dashed var(--brand);border-radius:10px;padding:10px;font-size:13px;margin-top:14px}
+/* app shell: layout is driven by the device's width (container query), so the phone frame shows the app layout */
+#app{display:none;flex:1;min-height:0;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top .logo{font-weight:800;color:var(--brand);font-size:18px}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.main{flex:1;min-height:0;overflow:auto;padding:16px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;color:var(--mute);cursor:pointer;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .ic{font-size:20px}nav button.on{color:var(--brand);font-weight:700}
+.grid{display:grid;gap:14px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{display:block;font-size:20px}
+.amount{font-size:38px;font-weight:800;letter-spacing:-1px}
+.actions{display:grid;grid-template-columns:1fr;gap:10px}
+.act{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;cursor:pointer}
+.act .ic{font-size:24px}
+@container (min-width:760px){
+  .body{flex-direction:row}
+  nav{flex-direction:column;width:210px;border-top:0;border-right:1px solid var(--line);padding:14px 10px;gap:4px}
+  nav button{flex:none;flex-direction:row;font-size:14px;gap:10px;padding:11px 12px;border-radius:10px;justify-content:flex-start}
+  nav button.on{background:#e8f0ff22;outline:1px solid var(--line)}
+  .main{padding:24px 32px}
+  .grid.two{grid-template-columns:1.2fr 1fr}.actions{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(4,1fr)}
+  #chatpanel{width:380px;height:520px;right:24px;bottom:24px;border-radius:16px}
+  .fab{right:24px;bottom:24px}
+}
+/* chart */
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+svg text{fill:var(--mute);font-size:10px}
+/* tickets */
+.tl{border-left:2px solid var(--line);margin:8px 0 0 6px;padding-left:14px}.tl div{position:relative;margin-bottom:8px;font-size:13px}
+.tl div:before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.steps{display:flex;margin:12px 0 4px}.step{flex:1;text-align:center;font-size:11px;color:var(--mute);position:relative}
+.step i{display:block;width:14px;height:14px;border-radius:50%;background:var(--line);margin:0 auto 4px;position:relative;z-index:1}
+.step:before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--line)}.step:first-child:before{display:none}
+.step.done i,.step.done:before{background:var(--brand)}.step.cur i{box-shadow:0 0 0 4px #0b5fff33}.step.cur{color:var(--ink);font-weight:700}
+.step.ok.done i,.step.ok.done:before{background:var(--ok)}
+.badge{position:absolute;top:4px;right:calc(50% - 22px);background:var(--bad);color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:1px 6px}
+nav button{position:relative}
+@container (min-width:760px){.badge{top:10px;right:12px}}
+.resolution{background:#e3f6ec;color:#0a5a33;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+@media(prefers-color-scheme:dark){.resolution{background:#12301f;color:#9be3b8}.banner{background:#33260a;color:#f5d9a0;border-color:#5a4412}.chip{background:#1b2c52;color:#a8c4ff}}
+/* chat */
+.fab{position:absolute;right:16px;bottom:78px;z-index:5;border:0;border-radius:999px;background:var(--brand);color:var(--brand-ink);padding:13px 18px;font-weight:700;box-shadow:0 6px 20px #0004;cursor:pointer}
+#chatpanel{position:absolute;z-index:6;display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);inset:0;box-shadow:0 10px 40px #0005}
+#chatpanel.open{display:flex}
+.chathead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--brand);color:var(--brand-ink);font-weight:700}
+.chathead button{background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;white-space:pre-wrap}
+.msg.bot{background:var(--bg);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--brand);color:var(--brand-ink);align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}.chips button{border:1px solid var(--brand);color:var(--brand);background:none;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chatin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:9;font-size:14px;display:none}
+</style>
+<style id="theme">
+:root{--bg:#f1f5fb;--brand:#0b5fff;--brand2:#00c2a8;--navy:#0b2a5b;--r:18px;--sh:0 6px 24px rgba(20,33,61,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--navy:#06142e;--sh:0 6px 24px rgba(0,0,0,.35)}}
+body{background:var(--bg)}
+.lg{width:34px;height:34px;flex:none}
+.card{border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.btn{background:linear-gradient(120deg,var(--brand),#2f7bff);box-shadow:0 6px 16px rgba(11,95,255,.28);border-radius:12px;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:translateY(1px)}
+.btn.alt{background:transparent;box-shadow:none;color:var(--brand)}
+input,select,textarea{border-radius:12px;border:1.5px solid var(--line);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px #0b5fff22}
+/* login: hero left, form right (container query -> also right inside the phone frame) */
+#login{margin:0;width:100%;padding:0;display:flex;flex:1;min-height:0;overflow:auto;flex-direction:column;background:var(--bg)}
+.hero{background:radial-gradient(600px 300px at 0 0,#00c2a855,transparent),linear-gradient(145deg,#0b2a5b,#0b5fff 75%);color:#fff;padding:26px 24px 28px}
+.hero .brand{display:flex;align-items:center;gap:12px}.hero .brand b{font-size:24px;letter-spacing:-.5px;display:block;line-height:1}
+.hero .brand span{font-size:9px;letter-spacing:2.6px;color:#cfe0ff;font-weight:700}
+.hero h2{font-size:24px;line-height:1.15;margin:22px 0 14px;letter-spacing:-.5px}
+.feats{list-style:none;margin:0;padding:0;display:none;gap:14px}.feats li{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:#dbe7ff}
+.feats i{font-style:normal;background:#ffffff1f;border-radius:12px;padding:9px;font-size:18px}.feats b{color:#fff;font-size:14px}
+.formside{padding:20px 20px 28px;flex:1;display:flex;align-items:flex-start;justify-content:center}
+.formcard{width:min(420px,100%);background:var(--card);border-radius:20px;padding:24px;box-shadow:var(--sh);border:1px solid var(--line);margin-top:-34px}
+.mobbrand{display:none}
+@container (min-width:760px){
+  #login{flex-direction:row}
+  .hero{flex:1.05;padding:56px 52px;display:flex;flex-direction:column;justify-content:center}
+  .hero h2{font-size:38px;margin:34px 0 26px}.feats{display:grid}
+  .formside{flex:1;align-items:center;padding:40px}.formcard{margin-top:0;padding:34px}
+}
+/* top bar + nav */
+.top{background:linear-gradient(120deg,var(--navy),#0b5fff 140%);border:0;color:#fff;padding:10px 16px}
+.top .logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:19px;letter-spacing:-.4px}.top .lg{width:30px;height:30px}
+.top .small.mute{color:#cfe0ff}.top .btn.alt{color:#fff;border:1px solid #ffffff66}
+nav{border-color:var(--line);order:2;box-shadow:0 -4px 16px rgba(20,33,61,.06)}nav button.on{color:var(--brand)}
+@container (min-width:760px){nav{order:0;box-shadow:none;background:var(--card)}nav button.on{background:#0b5fff14;outline:0;color:var(--brand)}}
+.greet{display:flex;align-items:center;gap:14px;margin-bottom:14px}.greet h1{font-size:24px;letter-spacing:-.5px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;box-shadow:0 6px 16px rgba(11,95,255,.3)}
+/* bill hero card */
+.billcard{background:linear-gradient(145deg,#0b2a5b,#0b5fff 85%);color:#fff;border:0}
+.billcard .mute,.billcard .small{color:#cfe0ff}.billcard .amount{color:#fff}
+.billcard .row{border-color:#ffffff30}.billcard .chip{background:#ffffff26;color:#fff}.billcard .chip.warn{background:#ffb74a;color:#4a2b00}
+.tile,.act{border-radius:14px;box-shadow:var(--sh)}.act:hover{border-color:var(--brand);transform:translateY(-1px)}.act{transition:all .12s}
+.banner{border-radius:14px}
+/* chat */
+.chathead{background:linear-gradient(120deg,var(--navy),#0b5fff)}
+.fab{background:linear-gradient(120deg,var(--brand),#2f7bff);box-shadow:0 10px 26px rgba(11,95,255,.4)}
+.msg{box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#viewbar button{box-shadow:var(--sh)}
+.uctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.uctl label{margin:0;font-size:12px;display:flex;flex-direction:column;gap:4px}.uctl select,.uctl input{padding:9px 10px;width:100%;min-width:0}
+.uctl .btn{width:100%}
+@container (min-width:760px){.uctl{display:flex;flex-wrap:wrap}.uctl select,.uctl input{width:auto;min-width:130px}.uctl .btn{width:auto}}
+.uctl .btn{padding:9px 14px}.chartwrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B5FFF"/><stop offset="1" stop-color="#00C2A8"/></linearGradient></defs>
+ <symbol id="logo-icon" viewBox="0 0 52 52"><rect x="2" y="2" width="48" height="48" rx="14" fill="url(#ug)"/><circle cx="26" cy="26" r="19" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/><path d="M30 8 14 30h10l-3 14 17-23H28z" fill="#fff"/></symbol></svg>
+<div id="stage">
+  <div id="viewbar">View as: <button id="vc" onclick="setView('computer')">🖥 Computer</button><button id="vm" onclick="setView('mobile')">📱 Mobile app</button></div>
+  <div id="device">
+    <!-- LOGIN -->
+    <div id="login">
+      <div class="hero">
+        <div class="brand"><svg class="lg" viewBox="0 0 52 52"><use href="#logo-icon"/></svg><div><b>Utilico</b><span>ENERGY, MADE CLEAR</span></div></div>
+        <h2>Understand your bill.</h2>
+        <ul class="feats">
+          <li><i>📊</i><span><b>Bill &amp; usage</b><br>See exactly what you were charged for</span></li>
+          <li><i>💬</i><span><b>Instant help</b><br>Chat, raise a ticket or call us</span></li>
+          <li><i>🔎</i><span><b>Track disputes</b><br>Live status from review to resolution</span></li>
+        </ul>
+      </div>
+      <div class="formside"><div class="formcard">
+        <div class="mobbrand"><svg class="lg" viewBox="0 0 52 52"><use href="#logo-icon"/></svg><b>Utilico</b></div>
+        <h1>Welcome back</h1>
+        <p class="mute">Sign in to My Account</p>
+        <label for="lg">Account number</label><input id="lg" placeholder="Account number" autocomplete="username">
+        <label for="pw">Password</label><input id="pw" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <div id="lgerr" class="small" style="color:var(--bad);margin-top:8px;min-height:18px"></div>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="doLogin()">Sign in</button>
+        <p class="mute small" style="text-align:center;margin:16px 0 0">🔒 Secure sign-in · Need help? Call customer care</p>
+      </div></div>
+    </div>
+    <!-- APP -->
+    <div id="app">
+      <div class="top"><span class="logo"><svg class="lg" viewBox="0 0 52 52"><use href="#logo-icon"/></svg>Utilico</span><span><span id="who" class="small mute"></span> <button class="btn alt" style="padding:5px 10px" onclick="logout()">Sign out</button></span></div>
+      <div class="body">
+        <nav id="nav">
+          <button data-p="home" onclick="go('home')"><span class="ic">🏠</span>Bill</button>
+          <button data-p="usage" onclick="go('usage')"><span class="ic">📊</span>Usage</button>
+          <button data-p="help" onclick="go('help')"><span class="ic">💬</span>Help</button>
+          <button data-p="tickets" onclick="go('tickets')"><span class="ic">🎫</span>My tickets<span id="nbadge" class="badge" style="display:none"></span></button>
+        </nav>
+        <div class="main" id="main"></div>
+      </div>
+      <button class="fab" id="fab" onclick="toggleChat(true)">💬 Chat</button>
+      <div id="chatpanel">
+        <div class="chathead"><span>Utilico Assistant</span><button onclick="toggleChat(false)" aria-label="Close">✕</button></div>
+        <div id="msgs"></div><div class="chips" id="chips"></div>
+        <div class="chatin"><input id="chatin" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">Send</button></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>'£'+Number(n).toFixed(2);
+let disputes=[], page='home', bill=null, cons=null, care=null, timer=null, chatStarted=false;
+
+async function api(path,opts){const r=await fetch(path,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...opts});
+  if(r.status===401){let m='';try{m=(await r.json()).detail||''}catch(e){}showLogin();if(/no longer active/.test(m))$('#lgerr').textContent=m;throw new Error('auth')} if(!r.ok){let m='Something went wrong';try{m=(await r.json()).detail||m}catch(e){}throw new Error(typeof m==='string'?m:'Please check the form')} return r.json()}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3200)}
+
+/* view toggle: Computer vs Mobile app (phone frame) */
+function setView(v){$('#stage').classList.toggle('phone',v==='mobile');$('#vc').classList.toggle('on',v==='computer');$('#vm').classList.toggle('on',v==='mobile');try{localStorage.view=v}catch(e){}}
+setView(new URLSearchParams(location.search).get('view')||(()=>{try{return localStorage.view}catch(e){}})()||'computer');
+
+function showLogin(){$('#login').style.display='flex';$('#app').style.display='none';clearInterval(timer)}
+async function doLogin(){$('#lgerr').textContent='';
+  try{const u=await api('/api/login',{method:'POST',body:JSON.stringify({login:$('#lg').value,password:$('#pw').value})});
+    $('#who').textContent=u.name;$('#login').style.display='none';$('#app').style.display='flex';await boot()}catch(e){$('#lgerr').textContent=e.message==='auth'?'Wrong account number or password, or the account is not active':e.message}}
+async function logout(){await fetch('/api/logout',{method:'POST'});chatStarted=false;$('#msgs').innerHTML='';showLogin()}
+async function boot(){[bill,cons,care]=await Promise.all([api('/api/bill'),api('/api/consumption'),api('/api/care')]);await loadDisputes();go('home')}
+function go(p){page=p;clearInterval(timer);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  ({home:renderHome,usage:renderUsage,help:renderHelp,tickets:renderTickets})[p]();$('#main').scrollTop=0;if(p==='home'||p==='tickets')timer=setInterval(live,5000)}
+
+/* ---------- Tickets: shared by dashboard card + My tickets page */
+const STEPS=[['SUBMITTED','Received'],['IN_REVIEW','Under review'],['AWAITING_APPROVAL','Final approval'],['RESOLVED','Resolved']];
+const isOpen=d=>d.status!=='RESOLVED'&&d.status!=='ESCALATED';
+async function loadDisputes(){disputes=await api('/api/disputes');const n=disputes.filter(isOpen).length,b=$('#nbadge');if(b){b.textContent=n;b.style.display=n?'inline-block':'none'}}
+function stepper(d){const esc_=d.status==='ESCALATED',idx=esc_?3:STEPS.findIndex(x=>x[0]===d.status);
+  return `<div class="steps">${STEPS.map((x,i)=>`<div class="step ${i<=idx?'done':''} ${i===idx?'cur':''} ${d.status==='RESOLVED'?'ok':''}"><i></i>${i===3&&esc_?'With specialist':x[1]}</div>`).join('')}</div>`}
+function ticketItem(d,full){const last=d.events[d.events.length-1];
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(d.dispute_id)} · ${esc(d.category)}</b><span class="chip ${d.status==='RESOLVED'?'ok':d.status==='ESCALATED'?'warn':''}">${esc(d.status_label)}</span></div>
+    ${stepper(d)}
+    <p class="mute small" style="margin:6px 0 0">Via ${esc(d.channel.replace('_',' '))} · “${esc(d.description)}”</p>
+    ${last?`<p class="small" style="margin:6px 0 0"><b>Latest:</b> ${esc(last.note)} <span class="mute">(${esc(last.ts.replace('T',' ').slice(0,16))})</span></p>`:''}
+    ${full?`<div class="tl">${d.events.map(e=>`<div><b>${esc(e.note)}</b><br><span class="mute">${esc(e.ts.replace('T',' ').slice(0,16))}</span></div>`).join('')}</div>`:''}
+    ${d.customer_message?`<div class="resolution"><b>Our response</b><br>${esc(d.customer_message)}</div>`:''}</div>`}
+function ticketsHTML(){if(!disputes.length)return '';const open=disputes.filter(isOpen).length;
+  return `<h2>Your disputes ${open?`<span class="chip warn">${open} open</span>`:''}</h2><div class="grid" style="margin-bottom:18px">${disputes.slice(0,3).map(d=>ticketItem(d,false)).join('')}${disputes.length>3?`<a href="#" onclick="go('tickets');return false">View all ${disputes.length} tickets →</a>`:''}</div>`}
+async function live(){try{await loadDisputes();bill=await api('/api/bill')}catch(e){return}
+  if(page==='home'){const t=$('#tcard');if(t)t.innerHTML=ticketsHTML();const c=$('#billstatus');if(c){c.textContent=bill.status;c.className='chip '+(bill.status==='Issued'?'':'warn')}}
+  if(page==='tickets')paintTickets()}
+
+/* ---------- Bill */
+function renderHome(){const b=bill,warn=!b.supply.connected&&b.estimated_days>0;
+  $('#main').innerHTML=`<div class="greet"><span class="avatar">${esc(b.name[0])}</span><div><h1>Hello, ${esc(b.name.split(' ')[0])}</h1><p class="mute small" style="margin:0">Account ${esc(b.account_id)} · Meter ${esc(b.meter_id)}</p></div></div>
+  ${warn?`<div class="banner"><b>Is something wrong with this bill?</b><br>Your supply shows as <b>${esc(b.supply.text.toLowerCase())}</b>, but this bill includes <b>${b.estimated_days} days</b> of estimated usage. <button class="btn" style="margin-top:8px" onclick="openChatWith('I was disconnected')">Check with assistant</button></div>`:''}
+  <div id="tcard">${ticketsHTML()}</div>
+  <div class="grid two">
+   <div class="card billcard"><div style="display:flex;justify-content:space-between;align-items:center"><span class="mute small">Current bill · ${esc(b.bill_id)}</span><span id="billstatus" class="chip ${b.status==='Issued'?'':'warn'}">${esc(b.status)}</span></div>
+     <div class="amount">${gbp(b.amount)}</div><div class="mute small">${esc(b.period_start)} → ${esc(b.period_end)} · due ${esc(b.due)}</div>
+     <div style="margin-top:12px">
+       <div class="row"><span>Energy used</span><b>${b.kwh.toFixed(0)} kWh</b></div>
+       <div class="row"><span>of which estimated</span><b style="color:${b.estimated_kwh?'var(--warn)':'inherit'}">${b.estimated_kwh.toFixed(0)} kWh</b></div>
+       <div class="row"><span>Rate</span><b>£${b.rate}/kWh</b></div>
+       <div class="row"><span>Energy charge</span><b>${gbp(b.energy_charge)}</b></div>
+       <div class="row"><span>Balance brought forward</span><b>${gbp(b.balance_brought_forward)}</b></div>
+       <div class="row"><span>Bill type</span><b>${esc(b.bill_type)}</b></div></div></div>
+   <div class="grid"><div class="card"><h3>Supply status</h3><span class="chip ${b.supply.connected?'ok':'bad'}">${esc(b.supply.text)}</span>
+       <p class="mute small" style="margin:8px 0 0">As recorded by our field service system.</p></div>
+     <div class="card"><h3>Need help with this bill?</h3><div class="actions">
+       <button class="act" onclick="toggleChat(true)"><span class="ic">💬</span><span><b>Chat with us</b><br><span class="mute small">Instant answers</span></span></button>
+       <button class="act" onclick="go('help');setTimeout(()=>$('#cat')?.focus(),50)"><span class="ic">🎫</span><span><b>Raise a ticket</b><br><span class="mute small">Dispute this bill</span></span></button>
+       <button class="act" onclick="go('help');setTimeout(()=>$('#cb')?.scrollIntoView(),50)"><span class="ic">📞</span><span><b>Call customer care</b><br><span class="mute small">${esc(care.phone)}</span></span></button></div></div></div></div>
+  <div class="card" style="margin-top:14px"><h2>📊 Your usage</h2><div id="ubox-home"></div></div>`;paintUsage('ubox-home')}
+
+/* ---------- Usage graph: generated on demand, shared by the dashboard card and the Usage page */
+const uopt={gran:'day',unit:'kwh',from:null,to:null};
+function usageSeries(c,o,rate){
+  const from=o.from||c.period[0],to=o.to||c.period[1],val=k=>o.unit==='gbp'?k*rate:k;
+  const days=c.days.filter(d=>d.date>=from&&d.date<=to);let buckets;
+  if(o.gran==='day')buckets=days.map(d=>({label:d.date.slice(8),title:d.date,act:d.type==='ACTUAL'?val(d.kwh):0,est:d.type==='ESTIMATED'?val(d.kwh):0,dates:[d.date]}));
+  else{buckets=[];for(let i=0;i<days.length;i+=7){const ch=days.slice(i,i+7);
+    buckets.push({label:ch[0].date.slice(8)+'–'+ch[ch.length-1].date.slice(8),title:ch[0].date+' → '+ch[ch.length-1].date,
+      act:val(ch.filter(x=>x.type==='ACTUAL').reduce((t,x)=>t+x.kwh,0)),est:val(ch.filter(x=>x.type==='ESTIMATED').reduce((t,x)=>t+x.kwh,0)),dates:ch.map(x=>x.date)})}}
+  const kwh=days.reduce((t,x)=>t+x.kwh,0),estK=days.filter(x=>x.type==='ESTIMATED').reduce((t,x)=>t+x.kwh,0),peak=days.reduce((m,x)=>x.kwh>(m?m.kwh:-1)?x:m,null);
+  return {days,buckets,kwh,estK,cost:kwh*rate,avg:days.length?kwh/days.length:0,peak,n:days.length}}
+function usageSVG(S,o,c,Wd){const W=Wd||700,H=W<500?220:250,L=W<500?40:46,B=28,T=14,unit=o.unit==='gbp'?'£':'kWh',fmt=v=>o.unit==='gbp'?'£'+v.toFixed(2):v.toFixed(0)+' kWh';
+  if(!S.buckets.length)return '<div class="card mute">No readings in that date range.</div>';
+  const max=Math.max(...S.buckets.map(b=>b.act+b.est),1)*1.1,n=S.buckets.length,bw=(W-L-8)/n,y=v=>H-B-(v/max)*(H-B-T);
+  const grid=[0,1,2,3,4].map(i=>{const v=max*i/4;return `<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end">${o.unit==='gbp'?'£'+v.toFixed(0):v.toFixed(0)}</text>`}).join('');
+  const bars=S.buckets.map((b,i)=>{const x=L+i*bw+bw*.12,w=bw*.76,ha=(b.act/max)*(H-B-T),he=(b.est/max)*(H-B-T);
+    return `<g><title>${b.title}: ${fmt(b.act+b.est)}${b.est?` (${fmt(b.est)} estimated)`:''}</title>
+      <rect x="${x}" y="${y(b.act)}" width="${w}" height="${ha}" rx="2" fill="var(--act)"/>
+      <rect x="${x}" y="${y(b.act+b.est)}" width="${w}" height="${he}" rx="2" fill="var(--est)"/></g>`+
+      (n<=16||i%Math.ceil(n/12)===0?`<text x="${x+w/2}" y="${H-10}" text-anchor="middle">${b.label}</text>`:'')}).join('');
+  const di=c.disconnect_date?S.buckets.findIndex(b=>b.dates.includes(c.disconnect_date)):-1;
+  const mark=di>=0?`<line x1="${L+(di+.88)*bw}" x2="${L+(di+.88)*bw}" y1="${T-4}" y2="${H-B}" stroke="var(--bad)" stroke-dasharray="4 3"/><text x="${Math.min(L+(di+.88)*bw+4,W-110)}" y="${T+6}" style="fill:var(--bad)">disconnected ${c.disconnect_date.slice(5)}</text>`:'';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Usage bar chart, ${unit}">${grid}${bars}${mark}<text x="${L}" y="9" style="font-weight:700">${unit}</text></svg>`}
+function paintUsage(box){const c=cons,r=bill.rate,el=document.getElementById(box);if(!el)return;
+  const o=uopt,S=usageSeries(c,o,r),f=v=>o.unit==='gbp'?'£'+v.toFixed(2):v.toFixed(0)+' kWh',share=S.kwh?Math.round(S.estK/S.kwh*100):0;
+  el.innerHTML=`<div class="uctl">
+    <label>View<select onchange="uopt.gran=this.value;paintUsage('${box}');syncU('${box}')"><option value="day" ${o.gran==='day'?'selected':''}>Daily</option><option value="week" ${o.gran==='week'?'selected':''}>Weekly</option></select></label>
+    <label>Show<select onchange="uopt.unit=this.value;paintUsage('${box}');syncU('${box}')"><option value="kwh" ${o.unit==='kwh'?'selected':''}>Energy (kWh)</option><option value="gbp" ${o.unit==='gbp'?'selected':''}>Cost (£)</option></select></label>
+    <label>From<input type="date" id="${box}-f" min="${c.period[0]}" max="${c.period[1]}" value="${o.from||c.period[0]}"></label>
+    <label>To<input type="date" id="${box}-t" min="${c.period[0]}" max="${c.period[1]}" value="${o.to||c.period[1]}"></label>
+    <button class="btn" onclick="uopt.from=$('#${box}-f').value;uopt.to=$('#${box}-t').value;paintUsage('${box}');syncU('${box}')">Generate graph</button>
+    <button class="btn alt" onclick="usageCSV()">⬇ CSV</button></div>
+   <div class="tiles" style="margin:12px 0"><div class="tile"><span class="mute small">Total</span><b>${f(o.unit==='gbp'?S.cost:S.kwh)}</b></div>
+    <div class="tile"><span class="mute small">Daily average</span><b>${f(o.unit==='gbp'?S.avg*r:S.avg)}</b></div>
+    <div class="tile"><span class="mute small">Peak day</span><b>${S.peak?f(o.unit==='gbp'?S.peak.kwh*r:S.peak.kwh):'–'}</b><span class="mute small">${S.peak?S.peak.date.slice(5):''}</span></div>
+    <div class="tile"><span class="mute small">Estimated</span><b style="color:${share?'var(--warn)':'inherit'}">${share}%</b><span class="mute small">of usage</span></div></div>
+   <div class="chartwrap">${usageSVG(S,o,c,Math.min(700,Math.max(300,Math.round(el.clientWidth||700))))}</div>
+   <div class="legend"><span><i style="background:var(--act)"></i>Actual meter reading</span><span><i style="background:var(--est)"></i>Estimated (no reading)</span><span class="mute">${S.n} day${S.n===1?'':'s'} · £${r}/kWh</span></div>`}
+function syncU(src){['ubox-home','ubox-page'].filter(b=>b!==src&&document.getElementById(b)).forEach(paintUsage)}
+function usageCSV(){const S=usageSeries(cons,uopt,bill.rate),rows=['date,kWh,reading_type,cost_gbp',...S.days.map(d=>`${d.date},${d.kwh},${d.type},${(d.kwh*bill.rate).toFixed(2)}`)];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download=`usage-${bill.account_id}-${(uopt.from||cons.period[0])}_${(uopt.to||cons.period[1])}.csv`;a.click()}
+function renderUsage(){const c=cons;
+  $('#main').innerHTML=`<h1>Your usage</h1><p class="mute small">Choose a view and date range, then generate your graph.</p><div class="card" style="margin-top:12px"><div id="ubox-page"></div></div>
+  ${c.estimated_days?`<div class="banner" style="margin-top:14px">${c.estimated_days} days (${c.estimated_kwh.toFixed(0)} kWh) are estimated. Last actual reading: ${esc(c.last_actual_read||'none')}. If that looks wrong, <a href="#" onclick="go('help');return false">raise a ticket</a>.</div>`:''}`;
+  paintUsage('ubox-page')}
+
+/* ---------- Help: chat / ticket / call */
+function renderHelp(){$('#main').innerHTML=`<h1>Get help</h1><p class="mute small">Pick the quickest way to sort out a billing problem.</p>
+  <div class="grid two" style="margin-top:12px">
+   <div class="grid"><div class="card"><h2>💬 Quick chat</h2><p class="mute small">Ask about your bill, usage or a disconnection. The assistant can raise a ticket for you.</p><button class="btn" onclick="toggleChat(true)">Open chat</button></div>
+    <div class="card" id="cb"><h2>📞 Call customer care</h2><p><b style="font-size:20px">${esc(care.phone)}</b><br><span class="mute small">${esc(care.hours)}</span></p>
+     <a class="btn" style="display:inline-block;text-decoration:none" href="tel:${esc(care.phone.replace(/\s/g,''))}">Call now</a>
+     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Or we call you</h3>
+     <label for="ph">Phone number</label><input id="ph" placeholder="07…" inputmode="tel">
+     <label for="pt">Best time</label><select id="pt"><option>Morning (8–12)</option><option>Afternoon (12–5)</option><option>Evening (5–8)</option></select>
+     <button class="btn" style="margin-top:12px" onclick="doCallback()">Request a call back</button></div></div>
+   <div class="card"><h2>🎫 Raise a ticket</h2><p class="mute small">Tell us what's wrong with bill ${esc(bill.bill_id)}.</p>
+     <label for="cat">What's the problem?</label><select id="cat"><option>Billed after disconnection</option><option>Bill too high / estimated readings</option><option>Payment or refund</option><option>Something else</option></select>
+     <label for="desc">Describe it</label><textarea id="desc" rows="5" placeholder="e.g. I moved out on 15 November and the power was cut that day, but I was billed for the whole month."></textarea>
+     <button class="btn" id="tb" style="margin-top:12px;width:100%" onclick="doTicket()">Submit ticket</button></div></div>`}
+async function doTicket(){const b=$('#tb');b.disabled=true;try{const d=await api('/api/disputes',{method:'POST',body:JSON.stringify({category:$('#cat').value,description:$('#desc').value,channel:'web_form'})});toast('Ticket '+d.dispute_id+' raised');go('tickets')}catch(e){toast(e.message);b.disabled=false}}
+async function doCallback(){if(($('#ph').value||'').length<6)return toast('Enter a phone number');try{const r=await api('/api/callback',{method:'POST',body:JSON.stringify({phone:$('#ph').value,preferred_time:$('#pt').value})});toast('Call back booked · ticket '+r.dispute.dispute_id);go('tickets')}catch(e){toast(e.message)}}
+
+/* ---------- Tickets */
+async function renderTickets(){$('#main').innerHTML='<h1>My tickets</h1><p class="mute small">Updates appear here as our team works on your case.</p><div id="tl" class="grid" style="margin-top:12px"></div>';await loadDisputes().catch(()=>{});paintTickets()}
+function paintTickets(){const el=$('#tl');if(!el)return;el.innerHTML=disputes.length?disputes.map(d=>ticketItem(d,true)).join(''):'<div class="card mute">No tickets yet. Use <b>Help</b> to raise one.</div>'}
+
+/* ---------- Chat */
+function toggleChat(o){$('#chatpanel').classList.toggle('open',o);$('#fab').style.display=o?'none':'block';if(o&&!chatStarted){chatStarted=true;sendChat('hi',true)}}
+function openChatWith(t){toggleChat(true);setTimeout(()=>sendChat(t),200)}
+function bubble(t,who){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9}
+async function sendChat(text,silent){const t=text??$('#chatin').value.trim();if(!t&&!silent)return;$('#chatin').value='';if(!silent)bubble(t,'me');
+  try{const r=await api('/api/chat',{method:'POST',body:JSON.stringify({message:t})});r.messages.forEach(m=>bubble(m,'bot'));
+    $('#chips').innerHTML=(r.chips||[]).map(c=>`<button onclick="sendChat(this.textContent)">${esc(c)}</button>`).join('');
+    if(r.dispute){bill.status='Under dispute';loadDisputes().then(()=>{if(page==='home'){const t=$('#tcard');if(t)t.innerHTML=ticketsHTML()}})} if(r.action==='open_tickets'){toggleChat(false);go('tickets')} if(r.action==='open_call'){/* stay in chat; phone shown */}}catch(e){if(e.message!=='auth')bubble('Sorry, something went wrong.','bot')}}
+
+(async()=>{try{await api('/api/me');$('#login').style.display='none';$('#app').style.display='flex';$('#who').textContent=(await api('/api/me')).name;await boot()}catch(e){showLogin()}})();
+</script>
+</body>
+</html>
